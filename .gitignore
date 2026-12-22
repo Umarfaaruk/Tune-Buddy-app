@@ -1,5 +1,15 @@
+# Secrets
+.streamlit/secrets.toml
+.env
+
+# Python
 venv/
 .venv/
-.streamlit/secrets.toml
 __pycache__/
 *.pyc
+.pytest_cache/
+.ruff_cache/
+
+# OS and editors
+.DS_Store
+.idea/
