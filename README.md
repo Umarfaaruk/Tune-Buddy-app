@@ -1,110 +1,93 @@
+<div align="center">
 
-# 🎵 Tune Buddy - AI Music Companion
+<img src="assets/logo.png" alt="Tune Buddy logo" width="120">
 
-Welcome to **Tune Buddy**, your personal **AI-powered music companion**! This interactive web application recommends **Telugu songs** based on your mood, favorite genres, or artists—and can even **compose a brand-new, original song just for you**!
+# Tune Buddy
 
-🌐 **[Live App Demo](https://tune-buddy.streamlit.app/)**
+An AI music companion that recommends Telugu songs for your mood and writes new ones.
 
----
+[**Live demo**](https://tune-buddy.streamlit.app/)
 
-## ✨ Key Features
+[![CI](https://github.com/Umarfaaruk/Tune-Buddy-app/actions/workflows/ci.yml/badge.svg)](https://github.com/Umarfaaruk/Tune-Buddy-app/actions/workflows/ci.yml)
 
-- **🎙 Conversational Recommendations**  
-  Chat naturally with the AI to get song suggestions tailored to your mood or music taste.
+<img src="assets/screenshot.png" alt="Tune Buddy start screen with suggested questions" width="720">
 
-- **📝 AI Songwriter**  
-  Ask the assistant to "create a song"—it will generate original lyrics based on your given theme.
+</div>
 
-- **📚 Persistent Chat History**  
-  All your conversations are saved. Revisit previous chats and recommendations from the sidebar.
+## Features
 
-- **🆕 New Chat Functionality**  
-  Start a fresh session anytime with the “New Chat” button.
+- **Song recommendations:** describe a mood, genre or artist in your own words.
+- **Songwriter:** ask for a new song on any theme and get original lyrics.
+- **Follow-up questions:** Tune Buddy remembers what you said earlier in the chat.
+- **Saved chats:** reopen and continue old chats from the sidebar.
 
-- **💻 Interactive Frontend**  
-  A clean, responsive, and user-friendly interface built using Streamlit.
+## Tech stack
 
----
+| Part | Technology |
+| --- | --- |
+| Interface | [Streamlit](https://streamlit.io) (Python) |
+| AI | A chat app on [Dify](https://dify.ai) |
+| Chat history | [Google Cloud Firestore](https://firebase.google.com/docs/firestore) |
+| Hosting | [Streamlit Community Cloud](https://streamlit.io/cloud) |
 
-## 🛠️ Tech Stack
+## Run it locally
 
-This project demonstrates a complete full-stack development cycle, from AI backend integration to frontend deployment and persistent storage.
-
-| Layer        | Technology Used                        |
-|-----------------|----------------------------------------|
-| **AI Backend** | [Dify.ai](https://dify.ai) with LLMs like ChatGPT or Gemini |
-| **Frontend**  | [Streamlit](https://streamlit.io) (Python) |
-| **Database**  | [Google Firestore](https://firebase.google.com/docs/firestore) |
-| **Deployment**| [Streamlit Community Cloud](https://streamlit.io/cloud) |
-| **Version Control** | Git & GitHub |
-
----
-
-## ⚙️ How to Run Locally
-
-Follow these steps to set up the project on your machine:
-
-### 1. Clone the Repository
+You need Python 3.11 or newer and a published chat app on Dify.
 
 ```bash
 git clone https://github.com/Umarfaaruk/Tune-Buddy-app.git
 cd Tune-Buddy-app
-````
 
-### 2. Create & Activate a Virtual Environment
-
-```bash
 python -m venv venv
-# For Windows
-.\venv\Scripts\activate
-# For macOS/Linux
-source venv/bin/activate
-```
-
-### 3. Install Dependencies
-
-```bash
+source venv/bin/activate        # Windows: .\venv\Scripts\activate
 pip install -r requirements.txt
+
+cp .streamlit/secrets.toml.example .streamlit/secrets.toml
 ```
 
-### 4. Configure Secrets
-
-Create a file named `.streamlit/secrets.toml` and add your credentials:
-
-```toml
-# .streamlit/secrets.toml
-[dify]
-api_key = "your_dify_api_key"
-base_url = "your_dify_base_url"
-
-[firebase]
-type = "service_account"
-project_id = "your_project_id"
-private_key_id = "your_private_key_id"
-private_key = "your_private_key"
-client_email = "your_client_email"
-client_id = "your_client_id"
-# ... rest of your Firebase service account fields
-```
-
-### 5. Run the App
+Fill in `.streamlit/secrets.toml`, then start the app:
 
 ```bash
 streamlit run app.py
 ```
 
----
+### Secrets
 
-## 🤝 Contributions
+| Name | Required | Value |
+| --- | --- | --- |
+| `DIFY_API_KEY` | Yes | API key of your Dify app (API Access page) |
+| `DIFY_API_URL` | Yes | `https://api.dify.ai/v1/chat-messages`, or the same path on your own Dify server |
+| `firestore_key` | No | The full Firebase service account JSON, as a string. Without it, chats are not saved. |
 
-Feel free to fork this repository, submit pull requests, or open issues if you’d like to contribute to Tune Buddy!
+Never commit `secrets.toml`. It is already in `.gitignore`.
 
----
+## Deploy
 
-## 👨‍💻 Developed By
+1. On [Streamlit Community Cloud](https://share.streamlit.io), create an app from this repository with `app.py` as the main file.
+2. Paste your secrets under **App settings > Secrets**.
 
-**Umar Faaruk**
+## Privacy of saved chats
 
-> Built with ❤️ to blend AI and culture through music!
+There is no login. Each visitor gets a random ID in the page URL (`?visitor=...`), and the sidebar shows only the chats saved under that ID. Bookmark the page to return to your chats. Anyone you give that full URL to can read them, so share the plain app link instead.
+
+## Project structure
 
 ```
+app.py                  Streamlit interface
+tune_buddy/dify.py      Dify API client (streaming)
+tune_buddy/history.py   Chat history in Firestore
+tests/                  Tests, no real API keys needed
+.streamlit/             Theme and example secrets
+```
+
+## Development
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+ruff check . && ruff format --check .
+```
+
+## Author
+
+Built by [Umar Faaruk](https://github.com/Umarfaaruk). Issues and pull requests are welcome.
